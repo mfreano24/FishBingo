@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+  <PropertyGroup>
+    <Version>0.0.0.1</Version>
+    <!-- Manifest fields (see https://github.com/goatcorp/DalamudPackager/blob/827d88dc/DalamudPackager/DalamudPackager.cs#L420) -->
+    <Author>frean</Author>
+    <Name>Fingo</Name>
+    <Punchline>Customizable fish bingo.</Punchline>
+    <Description>Creates an interactive fish bingo window with options for difficulty and timespan.</Description>
+    <RepoUrl>https://github.com/mfreano24/FishBingo</RepoUrl>
+    <Tags>fish;bingo;fingo</Tags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="..\Data\fingo.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Visible>false</Visible>
+    </Content>
+  </ItemGroup>
+</Project>
