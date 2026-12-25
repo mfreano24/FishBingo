@@ -1,5 +1,7 @@
 # Fingo
 
+![Nice catch.](Data/fingo.png)
+
 Big fishing bingo. Create a square board of any size.
 I made this to get familiar with creating a plugin.
 
