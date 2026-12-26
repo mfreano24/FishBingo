@@ -8,102 +8,76 @@ namespace Fingo.Windows;
 public class ConfigWindow : Window, IDisposable
 {
     private readonly Configuration configuration;
-
-    // We give this window a constant ID using ###.
-    // This allows for labels to be dynamic, like "{FPS Counter}fps###XYZ counter window",
-    // and the window ID will always be "###XYZ counter window" for ImGui
+    
     public ConfigWindow(Plugin plugin) : base("Fingo Config##FingoConfig")
     {
         Flags = ImGuiWindowFlags.NoCollapse;
         configuration = plugin.Configuration;
     }
 
-    public void Dispose() { }
+    public void Dispose()
+    {
+
+    }
 
     public override void PreDraw()
     {
+
     }
 
     public override void Draw()
     {
-        ImGui.Separator();
-        ImGui.Text("Bingo Card Options");
 
         ImGui.Separator();
-        var shouldbelimitedtime = configuration.UseEndTime;
-        if(ImGui.Checkbox("Use End Time?", ref shouldbelimitedtime))
+
+        int squareWidth = configuration.SquareSize;
+        int oldWidth = squareWidth;
+
+        ImGui.Text("Card Size");
+        ImGui.RadioButton("3x3", ref squareWidth, 3);
+        ImGui.SameLine();
+        ImGui.RadioButton("5x5", ref squareWidth, 5);
+        ImGui.SameLine();
+        ImGui.RadioButton("7x7", ref squareWidth, 7);
+
+        if (squareWidth != oldWidth)
         {
-            configuration.UseEndTime = shouldbelimitedtime;
+            configuration.ClearSavedCardData();
+            configuration.SquareSize = squareWidth;
             configuration.Save();
         }
 
-        if (!shouldbelimitedtime)
+        int numSquares = configuration.SquareSize * configuration.SquareSize;
+        bool notEnoughSpaces = FishDataManager.HasFewerFishAvailableThanSpaces(numSquares - 1, configuration);
+        if (notEnoughSpaces)
         {
             ImGui.BeginDisabled();
         }
 
-        var endtime = configuration.EndTimeframe;
-        int outmonth = endtime.Month;
-        ImGui.SetNextItemWidth(50.0f);
-        if (ImGui.InputInt("##Month", ref outmonth))
+        var unloggedFish = configuration.UseUnloggedFish;
+        if (ImGui.Checkbox("Only Unlogged Fish", ref unloggedFish))
         {
-            outmonth = Math.Clamp(outmonth, 1, 12);
-            endtime = new DateTime(endtime.Year, outmonth, endtime.Day, endtime.Hour, endtime.Minute, 0);
-            configuration.EndTimeframe = endtime;
+            configuration.UseUnloggedFish = unloggedFish;
+            configuration.ClearSavedCardData();
             configuration.Save();
+            FishDataManager.InvalidateCache(configuration);
         }
 
-        ImGui.SameLine();
-        ImGui.Text("/");
-        ImGui.SameLine();
-
-        int outdate = endtime.Day;
-        int max_days = DateTime.DaysInMonth(endtime.Year, endtime.Month);
-        ImGui.SetNextItemWidth(50.0f);
-        if (ImGui.InputInt("Date##Date", ref outdate))
+        if (notEnoughSpaces)
         {
-            outdate = Math.Clamp(outdate, 1, max_days);
-            endtime = new DateTime(endtime.Year, endtime.Month, outdate, endtime.Hour, endtime.Minute, 0);
-            configuration.EndTimeframe = endtime;
-            configuration.Save();
-        }
+            if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
+            {
+                ImGui.SetTooltip($"Can't use unlogged fish only, as you have fewer than {numSquares - 1} fish left in your log.");
+            }
 
-        int outhour = endtime.Hour;
-        ImGui.SetNextItemWidth(50.0f);
-        if (ImGui.InputInt("##Hour", ref outhour))
-        {
-            outhour = Math.Clamp(outhour, 0, 23);
-            endtime = new DateTime(endtime.Year, endtime.Month, endtime.Day, outhour, endtime.Minute, 0);
-            configuration.EndTimeframe = endtime;
-            configuration.Save();
-        }
+            if (configuration.UseUnloggedFish)
+            {
+                configuration.UseUnloggedFish = false;
+                configuration.ClearSavedCardData();
+                configuration.Save();
+            }
 
-        ImGui.SameLine();
-        ImGui.Text(":");
-        ImGui.SameLine();
-
-        int outminute = endtime.Minute;
-        ImGui.SetNextItemWidth(50.0f);
-        if (ImGui.InputInt("Time##Minute", ref outminute))
-        {
-            outminute = Math.Clamp(outminute, 0, 59);
-            endtime = new DateTime(endtime.Year, endtime.Month, endtime.Day, endtime.Hour, outminute, 0);
-            configuration.EndTimeframe = endtime;
-            configuration.Save();
-        }
-
-        if (!shouldbelimitedtime)
-        {
             ImGui.EndDisabled();
-        }
-
-        ImGui.Separator();
-
-        var legendary = configuration.EnableLegendaryFish;
-        if (ImGui.Checkbox("Legendary Fish?", ref legendary))
-        {
-            configuration.EnableLegendaryFish = legendary;
-            configuration.Save();
         }
 
         ImGui.Separator();
@@ -112,6 +86,7 @@ public class ConfigWindow : Window, IDisposable
         if(ImGui.Checkbox("A Realm Reborn", ref useARR))
         {
             configuration.RealmReborn = useARR;
+            configuration.ClearSavedCardData();
             configuration.Save();
             FishDataManager.InvalidateCache(configuration);
         }
@@ -120,6 +95,7 @@ public class ConfigWindow : Window, IDisposable
         if (ImGui.Checkbox("Heavensward", ref useHW))
         {
             configuration.Heavensward = useHW;
+            configuration.ClearSavedCardData();
             configuration.Save();
             FishDataManager.InvalidateCache(configuration);
         }
@@ -128,6 +104,7 @@ public class ConfigWindow : Window, IDisposable
         if (ImGui.Checkbox("Stormblood", ref useSTB))
         {
             configuration.Stormblood = useSTB;
+            configuration.ClearSavedCardData();
             configuration.Save();
             FishDataManager.InvalidateCache(configuration);
         }
@@ -136,6 +113,7 @@ public class ConfigWindow : Window, IDisposable
         if (ImGui.Checkbox("Shadowbringers", ref useSHB))
         {
             configuration.Shadowbringers = useSHB;
+            configuration.ClearSavedCardData();
             configuration.Save();
             FishDataManager.InvalidateCache(configuration);
         }
@@ -144,6 +122,7 @@ public class ConfigWindow : Window, IDisposable
         if (ImGui.Checkbox("Endwalker", ref useEND))
         {
             configuration.Endwalker = useEND;
+            configuration.ClearSavedCardData();
             configuration.Save();
             FishDataManager.InvalidateCache(configuration);
         }
@@ -152,6 +131,7 @@ public class ConfigWindow : Window, IDisposable
         if (ImGui.Checkbox("Dawntrail", ref useDNT))
         {
             configuration.Dawntrail = useDNT;
+            configuration.ClearSavedCardData();
             configuration.Save();
             FishDataManager.InvalidateCache(configuration);
         }

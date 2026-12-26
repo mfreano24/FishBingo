@@ -9,12 +9,9 @@ public class Configuration : IPluginConfiguration
 {
     public int Version { get; set; } = 0;
 
-    // bingo card options
-    public bool EnableLegendaryFish { get; set; } = true;
+    public bool DebugEnabled { get; set; } = false;
 
-    // timeframe end for bingo card
-    public bool UseEndTime { get; set; } = false;
-    public DateTime EndTimeframe { get; set; } = DateTime.Now;
+    public bool UseUnloggedFish { get; set; } = false;
 
     // Expansions
     public bool RealmReborn { get; set; } = true;
@@ -38,7 +35,6 @@ public class Configuration : IPluginConfiguration
 
     public void ClearSavedCardData()
     {
-        SquareSize = 5;
         StoredActiveFish.Clear();
         CompleteBits = 0;
         SavedEndTime = new DateTime();

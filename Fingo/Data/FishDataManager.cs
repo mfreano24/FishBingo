@@ -9,6 +9,8 @@ public static class FishDataManager
 {
     public static List<uint> EligibleFish = new List<uint>();
 
+    private static int NumUnloggedFish = 0;
+
     public static void GetRandomEligibleFish(int numFish, ref List<uint> foundFish)
     {
         int[] randomIndices = Enumerable.Range(0, EligibleFish.Count).ToArray();
@@ -21,8 +23,23 @@ public static class FishDataManager
         }
     }
 
+    public static bool HasFewerFishAvailableThanSpaces(int numSpaces, Configuration config)
+    {
+        if (EligibleFish.Count == 0)
+        {
+            CacheFishList(config);
+        }
+
+        return NumUnloggedFish < numSpaces;
+    }
+
     private static bool IsConfigCompatibleWithFish(Configuration config, FishParameter fishEntry)
     {
+        if (fishEntry.IsInLog && config.UseUnloggedFish)
+        {
+            return false;
+        }
+
         if (fishEntry.FishingSpot.TryGetValue(out var fishingSpot))
         {
             if (fishingSpot.TerritoryType.TryGetValue(out var territoryType))
@@ -52,6 +69,7 @@ public static class FishDataManager
 
     private static void CacheFishList(Configuration config)
     {
+
         var fishSheet = Plugin.DataManager.GetExcelSheet<FishParameter>();
         if (fishSheet == null)
         {
@@ -76,6 +94,11 @@ public static class FishDataManager
             }
 
             EligibleFish.Add(fish.Item.RowId);
+
+            if (!fish.IsInLog)
+            {
+                NumUnloggedFish++;
+            }
         }
     }
 
