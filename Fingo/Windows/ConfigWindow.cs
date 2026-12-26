@@ -12,14 +12,9 @@ public class ConfigWindow : Window, IDisposable
     // We give this window a constant ID using ###.
     // This allows for labels to be dynamic, like "{FPS Counter}fps###XYZ counter window",
     // and the window ID will always be "###XYZ counter window" for ImGui
-    public ConfigWindow(Plugin plugin) : base("A Wonderful Configuration Window###With a constant ID")
+    public ConfigWindow(Plugin plugin) : base("Fingo Config##FingoConfig")
     {
-        Flags = ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoCollapse | ImGuiWindowFlags.NoScrollbar |
-                ImGuiWindowFlags.NoScrollWithMouse;
-
-        Size = new Vector2(232, 90);
-        SizeCondition = ImGuiCond.Always;
-
+        Flags = ImGuiWindowFlags.NoCollapse;
         configuration = plugin.Configuration;
     }
 
@@ -27,33 +22,134 @@ public class ConfigWindow : Window, IDisposable
 
     public override void PreDraw()
     {
-        // Flags must be added or removed before Draw() is being called, or they won't apply
-        if (configuration.IsConfigWindowMovable)
-        {
-            Flags &= ~ImGuiWindowFlags.NoMove;
-        }
-        else
-        {
-            Flags |= ImGuiWindowFlags.NoMove;
-        }
     }
 
     public override void Draw()
     {
-        // Can't ref a property, so use a local copy
-        var configValue = configuration.SomePropertyToBeSavedAndWithADefault;
-        if (ImGui.Checkbox("Random Config Bool", ref configValue))
+        ImGui.Separator();
+        ImGui.Text("Bingo Card Options");
+
+        ImGui.Separator();
+        var shouldbelimitedtime = configuration.UseEndTime;
+        if(ImGui.Checkbox("Use End Time?", ref shouldbelimitedtime))
         {
-            configuration.SomePropertyToBeSavedAndWithADefault = configValue;
-            // Can save immediately on change if you don't want to provide a "Save and Close" button
+            configuration.UseEndTime = shouldbelimitedtime;
             configuration.Save();
         }
 
-        var movable = configuration.IsConfigWindowMovable;
-        if (ImGui.Checkbox("Movable Config Window", ref movable))
+        if (!shouldbelimitedtime)
         {
-            configuration.IsConfigWindowMovable = movable;
+            ImGui.BeginDisabled();
+        }
+
+        var endtime = configuration.EndTimeframe;
+        int outmonth = endtime.Month;
+        ImGui.SetNextItemWidth(50.0f);
+        if (ImGui.InputInt("##Month", ref outmonth))
+        {
+            outmonth = Math.Clamp(outmonth, 1, 12);
+            endtime = new DateTime(endtime.Year, outmonth, endtime.Day, endtime.Hour, endtime.Minute, 0);
+            configuration.EndTimeframe = endtime;
             configuration.Save();
         }
+
+        ImGui.SameLine();
+        ImGui.Text("/");
+        ImGui.SameLine();
+
+        int outdate = endtime.Day;
+        int max_days = DateTime.DaysInMonth(endtime.Year, endtime.Month);
+        ImGui.SetNextItemWidth(50.0f);
+        if (ImGui.InputInt("Date##Date", ref outdate))
+        {
+            outdate = Math.Clamp(outdate, 1, max_days);
+            endtime = new DateTime(endtime.Year, endtime.Month, outdate, endtime.Hour, endtime.Minute, 0);
+            configuration.EndTimeframe = endtime;
+            configuration.Save();
+        }
+
+        int outhour = endtime.Hour;
+        ImGui.SetNextItemWidth(50.0f);
+        if (ImGui.InputInt("##Hour", ref outhour))
+        {
+            outhour = Math.Clamp(outhour, 0, 23);
+            endtime = new DateTime(endtime.Year, endtime.Month, endtime.Day, outhour, endtime.Minute, 0);
+            configuration.EndTimeframe = endtime;
+            configuration.Save();
+        }
+
+        ImGui.SameLine();
+        ImGui.Text(":");
+        ImGui.SameLine();
+
+        int outminute = endtime.Minute;
+        ImGui.SetNextItemWidth(50.0f);
+        if (ImGui.InputInt("Time##Minute", ref outminute))
+        {
+            outminute = Math.Clamp(outminute, 0, 59);
+            endtime = new DateTime(endtime.Year, endtime.Month, endtime.Day, endtime.Hour, outminute, 0);
+            configuration.EndTimeframe = endtime;
+            configuration.Save();
+        }
+
+        if (!shouldbelimitedtime)
+        {
+            ImGui.EndDisabled();
+        }
+
+        ImGui.Separator();
+
+        var legendary = configuration.EnableLegendaryFish;
+        if (ImGui.Checkbox("Legendary Fish?", ref legendary))
+        {
+            configuration.EnableLegendaryFish = legendary;
+            configuration.Save();
+        }
+
+        ImGui.Separator();
+        ImGui.TextColored(new Vector4(1.0f, 1.0f, 0.0f, 1.0f), "Allowed Expansions");
+        var useARR = configuration.RealmReborn;
+        if(ImGui.Checkbox("A Realm Reborn", ref useARR))
+        {
+            configuration.RealmReborn = useARR;
+            configuration.Save();
+        }
+
+        var useHW = configuration.Heavensward;
+        if (ImGui.Checkbox("Heavensward", ref useHW))
+        {
+            configuration.Heavensward = useHW;
+            configuration.Save();
+        }
+
+        var useSTB = configuration.Stormblood;
+        if (ImGui.Checkbox("Stormblood", ref useSTB))
+        {
+            configuration.Stormblood = useSTB;
+            configuration.Save();
+        }
+
+        var useSHB = configuration.Shadowbringers;
+        if (ImGui.Checkbox("Shadowbringers", ref useSHB))
+        {
+            configuration.Shadowbringers = useSHB;
+            configuration.Save();
+        }
+
+        var useEND = configuration.Endwalker;
+        if (ImGui.Checkbox("Endwalker", ref useEND))
+        {
+            configuration.Endwalker = useEND;
+            configuration.Save();
+        }
+
+        var useDNT = configuration.RealmReborn;
+        if (ImGui.Checkbox("Dawntrail", ref useDNT))
+        {
+            configuration.Dawntrail = useDNT;
+            configuration.Save();
+        }
+
+        ImGui.Separator();
     }
 }

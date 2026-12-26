@@ -1,24 +1,34 @@
+using Dalamud.Game.ClientState.Conditions;
+using Dalamud.Game.ClientState.Objects.SubKinds;
 using Dalamud.Game.Command;
+using Dalamud.Game.Inventory;
+using Dalamud.Game.Inventory.InventoryEventArgTypes;
+using Dalamud.Interface.ManagedFontAtlas;
+using Dalamud.Interface.Windowing;
 using Dalamud.IoC;
 using Dalamud.Plugin;
-using System.IO;
-using Dalamud.Interface.Windowing;
 using Dalamud.Plugin.Services;
+using FFXIVClientStructs.FFXIV.Client.UI.Arrays;
+using FFXIVClientStructs.FFXIV.Client.UI.Info;
 using Fingo.Windows;
+using Lumina.Excel.Sheets;
+using System;
+using System.Collections.Generic;
+using System.IO;
 
 namespace Fingo;
 
 public sealed class Plugin : IDalamudPlugin
 {
     [PluginService] internal static IDalamudPluginInterface PluginInterface { get; private set; } = null!;
-    [PluginService] internal static ITextureProvider TextureProvider { get; private set; } = null!;
+    [PluginService] internal static IGameInventory InventoryInterface { get; private set;  } = null!;
+    [PluginService] internal static ICondition ConditionInterface { get; private set;  } = null!;
     [PluginService] internal static ICommandManager CommandManager { get; private set; } = null!;
-    [PluginService] internal static IClientState ClientState { get; private set; } = null!;
-    [PluginService] internal static IPlayerState PlayerState { get; private set; } = null!;
-    [PluginService] internal static IDataManager DataManager { get; private set; } = null!;
     [PluginService] internal static IPluginLog Log { get; private set; } = null!;
+    [PluginService] internal static IDataManager DataManager { get; private set; } = null!;
+    [PluginService] internal static ITextureProvider TextureProvider { get; private set; } = null!;
 
-    private const string CommandName = "/pmycommand";
+    private const string CommandName = "/fingo";
 
     public Configuration Configuration { get; init; }
 
@@ -30,43 +40,34 @@ public sealed class Plugin : IDalamudPlugin
     {
         Configuration = PluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
 
-        // You might normally want to embed resources and load them from the manifest stream
-        var imagePath = Path.Combine(PluginInterface.AssemblyLocation.Directory?.FullName!, "fingo.png");
-
         ConfigWindow = new ConfigWindow(this);
-        MainWindow = new MainWindow(this, imagePath);
+        MainWindow = new MainWindow(this);
+
+        MainWindow.LoadCardFromConfig(Configuration); // load saved data
 
         WindowSystem.AddWindow(ConfigWindow);
         WindowSystem.AddWindow(MainWindow);
 
         CommandManager.AddHandler(CommandName, new CommandInfo(OnCommand)
         {
-            HelpMessage = "A useful message to display in /xlhelp"
+            HelpMessage = "Opens fingo, alongside any current bingo card."
         });
 
-        // Tell the UI system that we want our windows to be drawn through the window system
         PluginInterface.UiBuilder.Draw += WindowSystem.Draw;
-
-        // This adds a button to the plugin installer entry of this plugin which allows
-        // toggling the display status of the configuration ui
         PluginInterface.UiBuilder.OpenConfigUi += ToggleConfigUi;
-
-        // Adds another button doing the same but for the main ui of the plugin
         PluginInterface.UiBuilder.OpenMainUi += ToggleMainUi;
+        InventoryInterface.InventoryChangedRaw += OnInventoryChanged;
 
-        // Add a simple message to the log with level set to information
-        // Use /xllog to open the log window in-game
-        // Example Output: 00:57:54.959 | INF | [Fingo] ===A cool log message from Fingo===
-        Log.Information($"===A cool log message from {PluginInterface.Manifest.Name}===");
+        Log.Information($"=== Plugin() called from {PluginInterface.Manifest.Name}. ===");
     }
 
     public void Dispose()
     {
-        // Unregister all actions to not leak anything during disposal of plugin
         PluginInterface.UiBuilder.Draw -= WindowSystem.Draw;
         PluginInterface.UiBuilder.OpenConfigUi -= ToggleConfigUi;
         PluginInterface.UiBuilder.OpenMainUi -= ToggleMainUi;
-        
+        InventoryInterface.InventoryChangedRaw -= OnInventoryChanged;
+
         WindowSystem.RemoveAllWindows();
 
         ConfigWindow.Dispose();
@@ -77,10 +78,35 @@ public sealed class Plugin : IDalamudPlugin
 
     private void OnCommand(string command, string args)
     {
-        // In response to the slash command, toggle the display status of our main ui
         MainWindow.Toggle();
     }
     
     public void ToggleConfigUi() => ConfigWindow.Toggle();
     public void ToggleMainUi() => MainWindow.Toggle();
+
+    private void OnInventoryChanged(IReadOnlyCollection<InventoryEventArgs> events)
+    {
+        if (!ConditionInterface[ConditionFlag.Fishing])
+        {
+            return;
+        }
+
+        foreach (InventoryEventArgs invEvent in events)
+        {
+            uint itemId = invEvent.Item.BaseItemId;
+        }
+    }
+
+    private readonly List<uint> debugFishList = [4925, 4932]; // pipira and crayfish (or vice versa idr)
+    public void GenerateCardData()
+    {
+        Configuration.ClearSavedCardData();
+
+        // temporarily populate the list with test data
+        for (int i = 0; i < Configuration.SquareSize * Configuration.SquareSize; i++)
+        {
+            int Idx = Random.Shared.Next(0, debugFishList.Count);
+            Configuration.StoredActiveFish.Add(debugFishList[Idx]);
+        }
+    }
 }
