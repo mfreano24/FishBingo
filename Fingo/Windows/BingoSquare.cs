@@ -5,6 +5,7 @@ using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.Game.Fate;
 using Fingo;
 using Lumina.Excel.Sheets;
+using System;
 using System.Numerics;
 
 public class BingoSquare
@@ -17,8 +18,29 @@ public class BingoSquare
     public uint FishItemID { get; set; } = 0;
     public bool Complete { get; set; } = false;
 
+    private static void CenterNextElementHorizontally(float elementWidth)
+    {
+        float availWidth = ImGui.GetContentRegionAvail().X;
+        float offset = (availWidth - elementWidth) * 0.5f;
+        if (offset > 0f)
+        {
+            ImGui.SetCursorPosX(ImGui.GetCursorPosX() + offset);
+        }
+    }
+
     public void DrawContents()
     {
+        if (FishItemID == 0)
+        {
+            CenterNextElementHorizontally(ImGui.CalcTextSize("Free Space").X);
+            ImGui.Text("Free Space");
+            if (!Complete)
+            {
+                Complete = true;
+            }
+            return;
+        }
+
         ushort itemIconHandle;
         string? ItemName = GetItemName(FishItemID, out itemIconHandle);
         if (ItemName == null || itemIconHandle == 0)
@@ -27,6 +49,7 @@ public class BingoSquare
             return;
         }
 
+        CenterNextElementHorizontally(ImGui.CalcTextSize(ItemName).X);
         ImGui.Text(ItemName);
 
         var iconLookup = new GameIconLookup
@@ -39,6 +62,7 @@ public class BingoSquare
         var sharedTexture = Plugin.TextureProvider.GetFromGameIcon(iconLookup);
         if (sharedTexture.TryGetWrap(out var textureWrap, out _))
         {
+            CenterNextElementHorizontally(textureWrap.Width);
             ImGui.Image(textureWrap.Handle, new Vector2(32, 32));
         }
     }

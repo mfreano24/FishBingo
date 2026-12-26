@@ -56,6 +56,8 @@ public sealed class Plugin : IDalamudPlugin
         PluginInterface.UiBuilder.OpenMainUi += ToggleMainUi;
         InventoryInterface.InventoryChangedRaw += OnInventoryChanged;
 
+        FishDataManager.InvalidateCache(Configuration);
+
         Log.Information($"=== Plugin() called from {PluginInterface.Manifest.Name}. ===");
     }
 
@@ -95,17 +97,16 @@ public sealed class Plugin : IDalamudPlugin
             MainWindow.FindFishToMark(itemId);
         }
     }
-
-    private readonly List<uint> debugFishList = [4925, 4932]; // pipira and crayfish (or vice versa idr)
+    
     public void GenerateCardData()
     {
         Configuration.ClearSavedCardData();
 
-        // temporarily populate the list with test data
-        for (int i = 0; i < Configuration.SquareSize * Configuration.SquareSize; i++)
-        {
-            int Idx = Random.Shared.Next(0, debugFishList.Count);
-            Configuration.StoredActiveFish.Add(debugFishList[Idx]);
-        }
+        int N = Configuration.SquareSize * Configuration.SquareSize;
+        FishDataManager.GetRandomEligibleFish(N, ref Configuration.StoredActiveFish);
+        // Free space in the middle
+        Configuration.StoredActiveFish[N / 2] = 0;
+
+        Configuration.Save();
     }
 }

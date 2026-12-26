@@ -34,11 +34,6 @@ public class Configuration : IPluginConfiguration
     public void Save()
     {
         Plugin.PluginInterface.SavePluginConfig(this);
-
-        if (HasCardData)
-        {
-            Plugin.Log.Information($"Saved bingo card with completed bitset {CompleteBits}.");
-        }
     }
 
     public void ClearSavedCardData()

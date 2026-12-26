@@ -113,6 +113,7 @@ public class ConfigWindow : Window, IDisposable
         {
             configuration.RealmReborn = useARR;
             configuration.Save();
+            FishDataManager.InvalidateCache(configuration);
         }
 
         var useHW = configuration.Heavensward;
@@ -120,6 +121,7 @@ public class ConfigWindow : Window, IDisposable
         {
             configuration.Heavensward = useHW;
             configuration.Save();
+            FishDataManager.InvalidateCache(configuration);
         }
 
         var useSTB = configuration.Stormblood;
@@ -127,6 +129,7 @@ public class ConfigWindow : Window, IDisposable
         {
             configuration.Stormblood = useSTB;
             configuration.Save();
+            FishDataManager.InvalidateCache(configuration);
         }
 
         var useSHB = configuration.Shadowbringers;
@@ -134,6 +137,7 @@ public class ConfigWindow : Window, IDisposable
         {
             configuration.Shadowbringers = useSHB;
             configuration.Save();
+            FishDataManager.InvalidateCache(configuration);
         }
 
         var useEND = configuration.Endwalker;
@@ -141,13 +145,15 @@ public class ConfigWindow : Window, IDisposable
         {
             configuration.Endwalker = useEND;
             configuration.Save();
+            FishDataManager.InvalidateCache(configuration);
         }
 
-        var useDNT = configuration.RealmReborn;
+        var useDNT = configuration.Dawntrail;
         if (ImGui.Checkbox("Dawntrail", ref useDNT))
         {
             configuration.Dawntrail = useDNT;
             configuration.Save();
+            FishDataManager.InvalidateCache(configuration);
         }
 
         ImGui.Separator();
