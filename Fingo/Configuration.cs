@@ -25,15 +25,20 @@ public class Configuration : IPluginConfiguration
     public bool Dawntrail { get; set; } = true;
 
     // config things that don't have options
-    public bool HasCardData() { return StoredActiveFish.Count > 0; }
+    public bool HasCardData { get { return StoredActiveFish.Count > 0; } }
     public int SquareSize { get; set; } = 5;
     public List<uint> StoredActiveFish = new List<uint>();
-    public UInt64 CompleteBits { get; set; } = 0;
+    public ulong CompleteBits { get; set; } = 0;
     public DateTime SavedEndTime;
 
     public void Save()
     {
         Plugin.PluginInterface.SavePluginConfig(this);
+
+        if (HasCardData)
+        {
+            Plugin.Log.Information($"Saved bingo card with completed bitset {CompleteBits}.");
+        }
     }
 
     public void ClearSavedCardData()

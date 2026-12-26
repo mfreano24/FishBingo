@@ -8,6 +8,7 @@ using Dalamud.Interface.Utility.Raii;
 using Dalamud.Interface.Windowing;
 using Dalamud.Plugin.Services;
 using Lumina.Excel.Sheets;
+using Lumina.Excel.Sheets.Experimental;
 
 namespace Fingo.Windows;
 
@@ -42,7 +43,7 @@ public class MainWindow : Window, IDisposable
         ImGui.Spacing();
 
         Configuration config = plugin.Configuration;
-        if (config.HasCardData())
+        if (config.HasCardData)
         {
             DrawCardData(config);
         }
@@ -59,9 +60,12 @@ public class MainWindow : Window, IDisposable
 
     private void FillSquares(Configuration config)
     {
-        foreach(uint ItemIdx in config.StoredActiveFish)
+        for (int i = 0; i < config.StoredActiveFish.Count; i++)
         {
-            BingoSquare next = new BingoSquare(ItemIdx);
+            uint itemId = config.StoredActiveFish[i];
+
+            BingoSquare next = new BingoSquare(itemId);
+            next.Complete = ((ulong)(1 << i) & config.CompleteBits) != 0;
             activeSquares.Add(next);
         }
     }
@@ -94,8 +98,22 @@ public class MainWindow : Window, IDisposable
         }
     }
 
-    public void LoadCardFromConfig(Configuration config)
+    public void FindFishToMark(uint ItemId)
     {
+        bool changed = false;
+        for (int i = 0; i < activeSquares.Count; i++)
+        {
+            if (activeSquares[i].FishItemID == ItemId && !activeSquares[i].Complete)
+            {
+                changed = true;
+                activeSquares[i].Complete = true;
+                plugin.Configuration.CompleteBits = plugin.Configuration.CompleteBits | ((ulong)1 << i);
+            }
+        }
 
+        if (changed)
+        {
+            plugin.Configuration.Save();
+        }
     }
 }

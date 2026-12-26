@@ -42,9 +42,7 @@ public sealed class Plugin : IDalamudPlugin
 
         ConfigWindow = new ConfigWindow(this);
         MainWindow = new MainWindow(this);
-
-        MainWindow.LoadCardFromConfig(Configuration); // load saved data
-
+        
         WindowSystem.AddWindow(ConfigWindow);
         WindowSystem.AddWindow(MainWindow);
 
@@ -80,7 +78,7 @@ public sealed class Plugin : IDalamudPlugin
     {
         MainWindow.Toggle();
     }
-    
+
     public void ToggleConfigUi() => ConfigWindow.Toggle();
     public void ToggleMainUi() => MainWindow.Toggle();
 
@@ -94,6 +92,7 @@ public sealed class Plugin : IDalamudPlugin
         foreach (InventoryEventArgs invEvent in events)
         {
             uint itemId = invEvent.Item.BaseItemId;
+            MainWindow.FindFishToMark(itemId);
         }
     }
 
