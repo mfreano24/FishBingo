@@ -21,6 +21,7 @@
     "AcceptsFeedback": true,
     "DownloadLinkInstall": "https://github.com/mfreano24/FishBingo/releases/download/fingo/latest.zip",
     "DownloadLinkUpdate": "https://github.com/mfreano24/FishBingo/releases/download/fingo/latest.zip",
-    "DownloadLinkTesting": "https://github.com/mfreano24/FishBingo/releases/download/fingo/latest.zip"
+    "DownloadLinkTesting": "https://github.com/mfreano24/FishBingo/releases/download/fingo/latest.zip",
+    "IconUrl": "https://raw.githubusercontent.com/mfreano24/FishBingo/refs/heads/master/Data/fingo.png"
     }
 ]
