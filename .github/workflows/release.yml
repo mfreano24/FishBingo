@@ -1,0 +1,8 @@
+name: Build and Release Fingo
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+jobs:
+  release:
+    runs-on: windows-latest
