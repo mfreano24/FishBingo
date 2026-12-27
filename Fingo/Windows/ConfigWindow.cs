@@ -27,7 +27,6 @@ public class ConfigWindow : Window, IDisposable
 
     public override void Draw()
     {
-
         ImGui.Separator();
 
         int squareWidth = configuration.SquareSize;

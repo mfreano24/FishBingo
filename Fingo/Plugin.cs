@@ -15,6 +15,7 @@ using Lumina.Excel.Sheets;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Numerics;
 
 namespace Fingo;
 
@@ -103,10 +104,20 @@ public sealed class Plugin : IDalamudPlugin
         Configuration.ClearSavedCardData();
 
         int N = Configuration.SquareSize * Configuration.SquareSize;
-        FishDataManager.GetRandomEligibleFish(N, ref Configuration.StoredActiveFish);
-        // Free space in the middle
-        Configuration.StoredActiveFish[N / 2] = 0;
 
-        Configuration.Save();
+        List<uint> ActiveFish = new List<uint>();
+        if (FishDataManager.GetRandomEligibleFish(N, ref ActiveFish))
+        {
+            Configuration.StoredActiveFish = ActiveFish;
+            MainWindow.SetTopMessage(""); // blank error message = no error
+            Configuration.StoredActiveFish[N / 2] = 0; // Free space in the middle
+
+            Configuration.Save();
+        }
+        else
+        {
+            MainWindow.SetTopMessage("Could not fill board with eligible fish list. Check config settings!",
+                new Vector4(1.0f, 0.0f, 0.15f, 1.0f));
+        }
     }
 }

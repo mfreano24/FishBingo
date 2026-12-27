@@ -11,8 +11,13 @@ public static class FishDataManager
 
     private static int NumUnloggedFish = 0;
 
-    public static void GetRandomEligibleFish(int numFish, ref List<uint> foundFish)
+    public static bool GetRandomEligibleFish(int numFish, ref List<uint> foundFish)
     {
+        if (EligibleFish.Count < numFish)
+        {
+            return false;
+        }
+
         int[] randomIndices = Enumerable.Range(0, EligibleFish.Count).ToArray();
         for (int i = 0; i < numFish; i++)
         {
@@ -21,6 +26,8 @@ public static class FishDataManager
 
             foundFish.Add(EligibleFish[randomIndices[i]]);
         }
+
+        return true;
     }
 
     public static bool HasFewerFishAvailableThanSpaces(int numSpaces, Configuration config)
@@ -30,7 +37,7 @@ public static class FishDataManager
             CacheFishList(config);
         }
 
-        return NumUnloggedFish < numSpaces;
+        return EligibleFish.Count < numSpaces;
     }
 
     private static bool IsConfigCompatibleWithFish(Configuration config, FishParameter fishEntry)
