@@ -18,6 +18,9 @@
     "CanUnloadAsync": false,
     "LoadPriority": 0,
     "Punchline": "Customizable fish bingo.",
-    "AcceptsFeedback": true
+    "AcceptsFeedback": true,
+    "DownloadLinkInstall": "https://github.com/mfreano24/FishBingo/releases/download/fingo/latest.zip",
+    "DownloadLinkUpdate": "https://github.com/mfreano24/FishBingo/releases/download/fingo/latest.zip",
+    "DownloadLinkTesting": "https://github.com/mfreano24/FishBingo/releases/download/fingo/latest.zip"
     }
 ]
