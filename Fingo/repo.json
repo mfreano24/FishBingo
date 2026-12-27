@@ -1,0 +1,23 @@
+[
+    {
+    "Author": "frean",
+    "Name": "Fingo",
+    "InternalName": "Fingo",
+    "AssemblyVersion": "0.0.0.1",
+    "Description": "Creates an interactive fish bingo window with options for difficulty and timespan.",
+    "ApplicableVersion": "any",
+    "RepoUrl": "https://github.com/mfreano24/FishBingo",
+    "Tags": [
+        "fish",
+        "bingo",
+        "fingo"
+    ],
+    "DalamudApiLevel": 15,
+    "LoadRequiredState": 0,
+    "LoadSync": false,
+    "CanUnloadAsync": false,
+    "LoadPriority": 0,
+    "Punchline": "Customizable fish bingo.",
+    "AcceptsFeedback": true
+    }
+]
