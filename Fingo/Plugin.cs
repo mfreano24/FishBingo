@@ -36,6 +36,9 @@ public sealed class Plugin : IDalamudPlugin
     public readonly WindowSystem WindowSystem = new("Fingo");
     private ConfigWindow ConfigWindow { get; init; }
     private MainWindow MainWindow { get; init; }
+    private PoolDisplay PoolDisplay { get; init; }
+    
+    public FishDataManager FishDataMgr { get; init; }
 
     public Plugin()
     {
@@ -43,9 +46,11 @@ public sealed class Plugin : IDalamudPlugin
 
         ConfigWindow = new ConfigWindow(this);
         MainWindow = new MainWindow(this);
-        
+        PoolDisplay = new PoolDisplay(this);
+
         WindowSystem.AddWindow(ConfigWindow);
         WindowSystem.AddWindow(MainWindow);
+        WindowSystem.AddWindow(PoolDisplay);
 
         CommandManager.AddHandler(CommandName, new CommandInfo(OnCommand)
         {
@@ -57,7 +62,8 @@ public sealed class Plugin : IDalamudPlugin
         PluginInterface.UiBuilder.OpenMainUi += ToggleMainUi;
         InventoryInterface.InventoryChangedRaw += OnInventoryChanged;
 
-        FishDataManager.InvalidateCache(Configuration);
+        FishDataMgr = new FishDataManager(this);
+        FishDataMgr.InvalidateCache(Configuration);
 
         Log.Information($"=== Plugin() called from {PluginInterface.Manifest.Name}. ===");
     }
@@ -71,7 +77,6 @@ public sealed class Plugin : IDalamudPlugin
 
         WindowSystem.RemoveAllWindows();
 
-        ConfigWindow.Dispose();
         MainWindow.Dispose();
 
         CommandManager.RemoveHandler(CommandName);
@@ -82,6 +87,7 @@ public sealed class Plugin : IDalamudPlugin
         MainWindow.Toggle();
     }
 
+    public void TogglePoolDisplayUi() => PoolDisplay.Toggle();
     public void ToggleConfigUi() => ConfigWindow.Toggle();
     public void ToggleMainUi() => MainWindow.Toggle();
 
@@ -106,7 +112,7 @@ public sealed class Plugin : IDalamudPlugin
         int N = Configuration.SquareSize * Configuration.SquareSize;
 
         List<uint> ActiveFish = new List<uint>();
-        if (FishDataManager.GetRandomEligibleFish(N, ref ActiveFish))
+        if (FishDataMgr.GetRandomEligibleFish(N, ref ActiveFish))
         {
             Configuration.StoredActiveFish = ActiveFish;
             MainWindow.SetTopMessage(""); // blank error message = no error

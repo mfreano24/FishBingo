@@ -5,13 +5,42 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-public static class FishDataManager
+public struct FishData
 {
-    public static List<uint> EligibleFish = new List<uint>();
+    public FishData() { }
+    public FishData(string _name, int _upt, ushort _tex)
+    {
+        DisplayName = _name;
+        UptimePct = _upt;
+        TextureHandle = _tex;
+    }
 
-    private static int NumUnloggedFish = 0;
+    public string DisplayName { get; set; } = "Sildihn's Remorse";
+    public int UptimePct { get; set; } = 100;
+    public ushort TextureHandle { get; set; } = 0;
+}
 
-    public static bool GetRandomEligibleFish(int numFish, ref List<uint> foundFish)
+public class FishDataManager : IDisposable
+{
+    public List<uint> EligibleFish = new List<uint>();
+    public List<FishData> CachedFishData = new List<FishData>();
+    public event System.Action? OnFishPoolUpdated;
+    private int numUnloggedFish = 0;
+
+    private Configuration config { get; init; }
+
+    public FishDataManager(Plugin plugin)
+    {
+        config = plugin.Configuration;
+    }
+
+    public void Dispose()
+    {
+        EligibleFish.Clear();
+        CachedFishData.Clear();
+    }
+
+    public bool GetRandomEligibleFish(int numFish, ref List<uint> foundFish)
     {
         if (EligibleFish.Count < numFish)
         {
@@ -30,7 +59,7 @@ public static class FishDataManager
         return true;
     }
 
-    public static bool HasFewerFishAvailableThanSpaces(int numSpaces, Configuration config)
+    public bool HasFewerFishAvailableThanSpaces(int numSpaces, Configuration config)
     {
         if (EligibleFish.Count == 0)
         {
@@ -40,7 +69,7 @@ public static class FishDataManager
         return EligibleFish.Count < numSpaces;
     }
 
-    private static bool IsConfigCompatibleWithFish(Configuration config, FishParameter fishEntry)
+    private bool IsConfigCompatibleWithFish(Configuration config, FishParameter fishEntry)
     {
         if (fishEntry.IsInLog && config.UseUnloggedFish)
         {
@@ -74,9 +103,8 @@ public static class FishDataManager
         return false;
     }
 
-    private static void CacheFishList(Configuration config)
+    private void CacheFishList(Configuration config)
     {
-
         var fishSheet = Plugin.DataManager.GetExcelSheet<FishParameter>();
         if (fishSheet == null)
         {
@@ -100,18 +128,25 @@ public static class FishDataManager
                 continue;
             }
 
-            EligibleFish.Add(fish.Item.RowId);
+            if (fish.Item.TryGetValue<Item>(out Item item))
+            {
+                EligibleFish.Add(item.RowId);
+                CachedFishData.Add(new FishData(item.Name.ToString(), 100, item.Icon));
+            }
 
             if (!fish.IsInLog)
             {
-                NumUnloggedFish++;
+                numUnloggedFish++;
             }
         }
+
+        OnFishPoolUpdated?.Invoke();
     }
 
-    public static void InvalidateCache(Configuration config)
+    public void InvalidateCache(Configuration config)
     {
         EligibleFish.Clear();
+        CachedFishData.Clear();
         CacheFishList(config);
     }
 }

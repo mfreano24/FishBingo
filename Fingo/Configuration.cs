@@ -57,7 +57,6 @@ public class Configuration : IPluginConfiguration
         this.Shadowbringers = otherConfig.Shadowbringers;
         this.Endwalker = otherConfig.Endwalker;
         this.Dawntrail = otherConfig.Dawntrail;
-
         
         this.StoredActiveFish = otherConfig.StoredActiveFish;
         this.CompleteBits = otherConfig.CompleteBits;

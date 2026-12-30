@@ -5,29 +5,34 @@ using Dalamud.Interface.Windowing;
 
 namespace Fingo.Windows;
 
-public class ConfigWindow : Window, IDisposable
+public class ConfigWindow : Window
 {
     private readonly Configuration configuration;
-    
-    public ConfigWindow(Plugin plugin) : base("Fingo Config##FingoConfig")
+    private readonly Plugin plugin;
+
+    public ConfigWindow(Plugin _plugin) :
+        base("Fingo Config##FingoConfig")
     {
         Flags = ImGuiWindowFlags.NoCollapse;
+        plugin = _plugin;
         configuration = plugin.Configuration;
-    }
-
-    public void Dispose()
-    {
-
-    }
-
-    public override void PreDraw()
-    {
-
     }
 
     public override void Draw()
     {
-        ImGui.Separator();
+        if (ImGui.Button("Possible Fish?"))
+        {
+            Plugin.Log.Information("Pool Display Button.");
+            plugin.TogglePoolDisplayUi();
+        }
+        ImGui.Spacing();
+
+        Action<Configuration, FishDataManager> RecacheEligibleFish = (config, dataMgr) =>
+        {
+            configuration.ClearSavedCardData();
+            configuration.Save();
+            plugin.FishDataMgr.InvalidateCache(configuration);
+        };
 
         int squareWidth = configuration.SquareSize;
         int oldWidth = squareWidth;
@@ -41,42 +46,17 @@ public class ConfigWindow : Window, IDisposable
 
         if (squareWidth != oldWidth)
         {
-            configuration.ClearSavedCardData();
             configuration.SquareSize = squareWidth;
-            configuration.Save();
+            RecacheEligibleFish(configuration, plugin.FishDataMgr);
         }
 
         int numSquares = configuration.SquareSize * configuration.SquareSize;
-        bool notEnoughSpaces = FishDataManager.HasFewerFishAvailableThanSpaces(numSquares - 1, configuration);
-        if (notEnoughSpaces)
-        {
-            ImGui.BeginDisabled();
-        }
-
+        
         var unloggedFish = configuration.UseUnloggedFish;
         if (ImGui.Checkbox("Only Unlogged Fish", ref unloggedFish))
         {
             configuration.UseUnloggedFish = unloggedFish;
-            configuration.ClearSavedCardData();
-            configuration.Save();
-            FishDataManager.InvalidateCache(configuration);
-        }
-
-        if (notEnoughSpaces)
-        {
-            if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
-            {
-                ImGui.SetTooltip($"Can't use unlogged fish only, as you have fewer than {numSquares - 1} fish left in your log.");
-            }
-
-            if (configuration.UseUnloggedFish)
-            {
-                configuration.UseUnloggedFish = false;
-                configuration.ClearSavedCardData();
-                configuration.Save();
-            }
-
-            ImGui.EndDisabled();
+            RecacheEligibleFish(configuration, plugin.FishDataMgr);
         }
 
         ImGui.Separator();
@@ -85,54 +65,42 @@ public class ConfigWindow : Window, IDisposable
         if(ImGui.Checkbox("A Realm Reborn", ref useARR))
         {
             configuration.RealmReborn = useARR;
-            configuration.ClearSavedCardData();
-            configuration.Save();
-            FishDataManager.InvalidateCache(configuration);
+            RecacheEligibleFish(configuration, plugin.FishDataMgr);
         }
 
         var useHW = configuration.Heavensward;
         if (ImGui.Checkbox("Heavensward", ref useHW))
         {
             configuration.Heavensward = useHW;
-            configuration.ClearSavedCardData();
-            configuration.Save();
-            FishDataManager.InvalidateCache(configuration);
+            RecacheEligibleFish(configuration, plugin.FishDataMgr);
         }
 
         var useSTB = configuration.Stormblood;
         if (ImGui.Checkbox("Stormblood", ref useSTB))
         {
             configuration.Stormblood = useSTB;
-            configuration.ClearSavedCardData();
-            configuration.Save();
-            FishDataManager.InvalidateCache(configuration);
+            RecacheEligibleFish(configuration, plugin.FishDataMgr);
         }
 
         var useSHB = configuration.Shadowbringers;
         if (ImGui.Checkbox("Shadowbringers", ref useSHB))
         {
             configuration.Shadowbringers = useSHB;
-            configuration.ClearSavedCardData();
-            configuration.Save();
-            FishDataManager.InvalidateCache(configuration);
+            RecacheEligibleFish(configuration, plugin.FishDataMgr);
         }
 
         var useEND = configuration.Endwalker;
         if (ImGui.Checkbox("Endwalker", ref useEND))
         {
             configuration.Endwalker = useEND;
-            configuration.ClearSavedCardData();
-            configuration.Save();
-            FishDataManager.InvalidateCache(configuration);
+            RecacheEligibleFish(configuration, plugin.FishDataMgr);
         }
 
         var useDNT = configuration.Dawntrail;
         if (ImGui.Checkbox("Dawntrail", ref useDNT))
         {
             configuration.Dawntrail = useDNT;
-            configuration.ClearSavedCardData();
-            configuration.Save();
-            FishDataManager.InvalidateCache(configuration);
+            RecacheEligibleFish(configuration, plugin.FishDataMgr);
         }
 
         ImGui.Separator();
